@@ -21,3 +21,6 @@ flowchart TD
     C --> D[Entity Framework Core]
     D --> E[Databas]
 ```
+## 2. Datamodell
+
+![ER-diagram](er-diagram.png)
