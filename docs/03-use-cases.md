@@ -1,5 +1,7 @@
 # Use cases – Installer Support
+## Use case-diagram
 
+![Use case-diagram](use-case-diagram.png)
 ## UC-01 – Skapa supportärende
 
 **Aktör:** Elektriker.
