@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="InstallerSupport.API/InstallerSupport.API.csproj" />
+  <Project Path="InstallerSupport.Application/InstallerSupport.Application.csproj" />
+  <Project Path="InstallerSupport.Domain/InstallerSupport.Domain.csproj" />
+  <Project Path="InstallerSupport.Infrastructure/InstallerSupport.Infrastructure.csproj" />
+</Solution>
