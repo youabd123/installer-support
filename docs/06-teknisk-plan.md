@@ -24,3 +24,73 @@ flowchart TD
 ## 2. Datamodell
 
 ![ER-diagram](er-diagram.png)
+
+## 3. API-endpoints
+
+| Metod | Endpoint | Funktion | Behörighet |
+|---|---|---|---|
+| POST | /api/auth/login | Logga in | Alla |
+| GET | /api/installations | Visa företagets installationer | Elektriker |
+| GET | /api/cases | Visa ärenden | Elektriker, Support |
+| GET | /api/cases/{id} | Visa ett ärende | Elektriker, Support |
+| POST | /api/cases | Skapa ett ärende | Elektriker |
+| POST | /api/cases/{id}/comments | Lägga till kommentar | Elektriker, Support |
+| PATCH | /api/cases/{id}/status | Ändra status | Support |
+| GET | /api/installations/{id}/products | Visa installationens produkter | Support |
+| PATCH | /api/cases/{id}/product | Koppla produkt till ärende | Support |
+| GET | /api/users/support | Visa supportmedarbetare | Support |
+| PATCH | /api/cases/{id}/assignee | Överlämna ärende | Support |
+| POST | /api/cases/{id}/close | Avsluta ärende med utfall | Support |
+| POST | /api/cases/{id}/reopen-request | Begära återöppning | Elektriker |
+| POST | /api/cases/{id}/reopen | Återöppna ärende | Support |
+| GET | /api/statistics/products | Visa och filtrera produktstatistik | Kvalitetsavdelning |
+| GET | /api/statistics/avoided-visits | Visa undvikna återbesök | Support |
+| PATCH | /api/products/{id}/investigation | Flagga produkt för utredning | Kvalitetsavdelning |
+
+Elektriker får endast tillgång till det egna företagets ärenden och installationer. Supportpersonal får hantera ärenden från samtliga företag. Kvalitetsavdelningen får tillgång till produktstatistik.
+
+Alla endpoints utom inloggning kräver autentisering.
+
+
+## 4. Behörighetsmatris
+
+| Funktion | Elektriker | Supportpersonal | Kvalitetsavdelning |
+|---|---|---|---|
+| Logga in | Ja | Ja | Ja |
+| Visa installationer | Eget företag | Alla | Nej |
+| Skapa supportärende | Ja | Nej | Nej |
+| Visa ärenden | Eget företag | Alla | Nej |
+| Lägga till kommentarer | Eget företags ärenden | Ja | Nej |
+| Ändra ärendestatus | Nej | Ja | Nej |
+| Koppla produkt till ärende | Nej | Ja | Nej |
+| Överlämna ärende | Nej | Ja | Nej |
+| Avsluta ärende | Nej | Ja | Nej |
+| Begära återöppning | Eget företags ärenden | Nej | Nej |
+| Återöppna ärende | Nej | Ja | Nej |
+| Visa undvikna återbesök | Nej | Ja | Nej |
+| Visa och filtrera produktstatistik | Nej | Nej | Ja |
+| Flagga produkt för utredning | Nej | Nej | Ja |
+
+Behörigheter kontrolleras i backend med hjälp av ASP.NET Core Identity och JWT.
+
+- 401: Användaren är inte autentiserad.
+- 403: Användaren saknar rätt behörighet.
+- 404: Ärendet finns inte eller tillhör ett annat företag än elektrikerns eget.
+
+Kvalitetsavdelningen får endast tillgång till produktstatistik och produktinformation, inte enskilda supportärenden.
+
+## 5. Mätvärden
+
+### Mätvärde 1 – Antal undvikna återbesök
+
+Antalet avslutade supportärenden med utfallet "Löst på distans".
+
+Syftet är att visa hur många återbesök som har kunnat undvikas med hjälp av supporten.
+
+### Mätvärde 2 – Genomsnittlig handläggningstid
+
+Den genomsnittliga tiden från att ett supportärende skapas tills det avslutas.
+
+Syftet är att följa upp hur effektivt supporten hanterar inkommande ärenden.
+
+Båda mätvärdena ska beräknas med hjälp av informationen som sparas i databasen och testas med fiktiva ärenden.
