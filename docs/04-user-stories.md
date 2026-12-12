@@ -84,6 +84,7 @@ Som supportmedarbetare vill jag kunna se inkommande supportärenden så att jag 
 **Acceptanskriterier:**
 
 - [ ] **Givet** att jag är inloggad som supportpersonal, **när** jag öppnar ärendelistan, **så** visas ärenden från installationsföretagen.
+- [ ] **Givet** att det finns flera öppna ärenden, **när** jag öppnar ärendelistan, **så** visas det äldsta öppna ärendet först.
 - [ ] **Givet** att jag väljer ett ärende, **när** detaljvyn öppnas, **så** visas installation, problembeskrivning, status och kommentarer.
 
 **Prioritet:** Must  
@@ -141,6 +142,19 @@ Följande utfall ska kunna registreras:
 - [ ] **Givet** att ett ärende har hanterats, **när** jag dokumenterar lösningen och väljer ett utfall, **så** ändras status till Avslutad och avslutsdatum sparas.
 - [ ] **Givet** att utfallet är Löst på distans, **när** ärendet avslutas, **så** räknas det som ett undviket återbesök.
 - [ ] **Givet** att ett utfall saknas, **när** jag försöker avsluta ärendet, **så** nekas avslutet.
+
+**Prioritet:** Must  
+**Use case:** UC-03
+
+### US-2.6 – Visa antal undvikna återbesök
+
+Som supportmedarbetare vill jag kunna se antalet undvikna återbesök så att jag kan följa upp resultatet av supportens arbete.
+
+**Acceptanskriterier:**
+
+- [ ] **Givet** att det finns avslutade ärenden med utfallet Löst på distans, **när** jag öppnar supportöversikten, **så** visas antalet undvikna återbesök.
+- [ ] **Givet** att ett ärende avslutas med utfallet Återbesök behövs eller Produktbyte, **när** antalet beräknas, **så** räknas inte ärendet som ett undviket återbesök.
+- [ ] **Givet** att inga avslutade ärenden har utfallet Löst på distans, **när** supportöversikten öppnas, **så** visas antalet som 0.
 
 **Prioritet:** Must  
 **Use case:** UC-03
@@ -237,11 +251,11 @@ Som elektriker vill jag kunna komma åt kvalitetsavdelningens produktstatistik s
 
 | Prioritet | Antal user stories |
 |---|---:|
-| Must | 8 |
+| Must | 9 |
 | Should | 3 |
 | Could | 1 |
 | Won't | 0 |
-| Totalt | 12 |
+| Totalt | 13 |
 
 Samtliga tre missbruksberättelser har prioriteten Must.
 
