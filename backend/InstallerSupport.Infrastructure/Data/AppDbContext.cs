@@ -1,17 +1,22 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using InstallerSupport.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using InstallerSupport.Infrastructure.Identity;
 
 namespace InstallerSupport.Infrastructure.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
+
+
+public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
     {
     }
 
     public DbSet<Company> Companies { get; set; }
-    public DbSet<User> Users { get; set; }
+    public DbSet<User> DomainUsers { get; set; }
     public DbSet<Installation> Installations { get; set; }
     public DbSet<Product> Products { get; set; }
     public DbSet<InstallationProduct> InstallationProducts { get; set; }
