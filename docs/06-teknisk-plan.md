@@ -21,9 +21,21 @@ flowchart TD
     C --> D[Entity Framework Core]
     D --> E[Databas]
 ```
+
 ## 2. Datamodell
 
 ![ER-diagram](er-diagram.png)
+
+Varje installation innehåller följande uppgifter:
+
+- Alias
+- Referensnummer
+- Byggnadstyp
+- Yta (m²)
+
+Installationen är kopplad till ett installationsföretag och kan innehålla flera produkter.
+
+Elektrikern väljer installationen när ett ärende skapas. Supporten kopplar produkten till ärendet när felet har identifierats.
 
 ## 3. API-endpoints
 
@@ -49,8 +61,9 @@ flowchart TD
 
 Elektriker får endast tillgång till det egna företagets ärenden och installationer. Supportpersonal får hantera ärenden från samtliga företag. Kvalitetsavdelningen får tillgång till produktstatistik.
 
-Alla endpoints utom inloggning kräver autentisering.
+Supportens ärendekö visar det äldsta öppna ärendet först.
 
+Alla endpoints utom inloggning kräver autentisering.
 
 ## 4. Behörighetsmatris
 
@@ -68,8 +81,11 @@ Alla endpoints utom inloggning kräver autentisering.
 | Begära återöppning | Eget företags ärenden | Nej | Nej |
 | Återöppna ärende | Nej | Ja | Nej |
 | Visa undvikna återbesök | Nej | Ja | Nej |
-| Visa och filtrera produktstatistik | Nej | Nej | Ja |
+| Visa produktstatistik | Nej | Nej | Antal ärenden per produktmodell och firmware |
+| Filtrera produktstatistik | Nej | Nej | Modell, firmware och tidsperiod |
+| Visa produkter under utredning | Nej | Nej | Ja |
 | Flagga produkt för utredning | Nej | Nej | Ja |
+| Visa kund- och personuppgifter | Eget företag | Uppgifter som behövs för ärendehantering | Nej |
 
 Behörigheter kontrolleras i backend med hjälp av ASP.NET Core Identity och JWT.
 
@@ -77,7 +93,9 @@ Behörigheter kontrolleras i backend med hjälp av ASP.NET Core Identity och JWT
 - 403: Användaren saknar rätt behörighet.
 - 404: Ärendet finns inte eller tillhör ett annat företag än elektrikerns eget.
 
-Kvalitetsavdelningen får endast tillgång till produktstatistik och produktinformation, inte enskilda supportärenden.
+Kvalitetsavdelningen får endast se produktmodell, firmwareversion, antal ärenden per produktmodell och firmware samt vilka produkter som är under utredning.
+
+Kvalitetsavdelningen får inte se personuppgifter, kunduppgifter eller enskilda supportärenden.
 
 ## 5. Mätvärden
 
