@@ -46,6 +46,20 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<RoleManager<IdentityRole<int>>>();
 
     await RoleSeeder.SeedRolesAsync(roleManager);
+    if (app.Environment.IsDevelopment())
+    {
+        var context = scope.ServiceProvider
+            .GetRequiredService<AppDbContext>();
+
+        var userManager = scope.ServiceProvider
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var password = builder.Configuration["Seed:Password"]
+            ?? throw new InvalidOperationException("Seed password is missing.");
+
+        await UserSeeder.SeedUsersAsync(
+            context, userManager, password);
+    }
 }
 
 // Configure the HTTP request pipeline.
