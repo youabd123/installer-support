@@ -6,6 +6,7 @@ using InstallerSupport.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using InstallerSupport.Infrastructure.Identity;
 using InstallerSupport.Application.Interfaces;
+using InstallerSupport.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<ISupportCaseService, SupportCaseService>();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
