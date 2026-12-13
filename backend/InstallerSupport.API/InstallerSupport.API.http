@@ -1,6 +1,11 @@
-@InstallerSupport.API_HostAddress = http://localhost:5246
+@InstallerSupport.API_HostAddress = https://localhost:7246
 
-GET {{InstallerSupport.API_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{InstallerSupport.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "elektriker2@example.com",
+    "password": "DITT_TESTLÖSENORD"
+}
 
 ###
