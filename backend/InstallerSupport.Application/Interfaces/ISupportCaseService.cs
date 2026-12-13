@@ -7,4 +7,5 @@ public interface ISupportCaseService
     Task<CreateSupportCaseResponse?> CreateAsync(
         int userId,
         CreateSupportCaseRequest request);
+    Task<List<SupportCaseResponse>> GetCompanyCasesAsync(int userId);
 }

@@ -57,4 +57,27 @@ public class SupportCaseService : ISupportCaseService
             CreatedAt = supportCase.CreatedAt
         };
     }
+    public async Task<List<SupportCaseResponse>> GetCompanyCasesAsync(int userId)
+    {
+        var user = await _context.DomainUsers
+            .FirstOrDefaultAsync(u => u.UserId == userId);
+
+        if (user == null || user.CompanyId == null)
+            return new List<SupportCaseResponse>();
+
+        return await _context.SupportCases
+            .Where(c => _context.Installations.Any(i =>
+                i.InstallationId == c.InstallationId &&
+                i.CompanyId == user.CompanyId))
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => new SupportCaseResponse
+            {
+                SupportCaseId = c.SupportCaseId,
+                InstallationId = c.InstallationId,
+                Title = c.Title,
+                Status = c.Status,
+                CreatedAt = c.CreatedAt
+            })
+            .ToListAsync();
+    }
 }
