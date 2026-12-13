@@ -37,4 +37,16 @@ public class SupportCasesController : ControllerBase
 
         return StatusCode(201, result);
     }
+    [HttpGet]
+    public async Task<IActionResult> GetCompanyCases()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userIdClaim, out int userId))
+            return Unauthorized();
+
+        var cases = await _supportCaseService.GetCompanyCasesAsync(userId);
+
+        return Ok(cases);
+    }
 }
