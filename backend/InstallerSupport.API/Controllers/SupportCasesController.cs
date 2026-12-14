@@ -8,7 +8,7 @@ namespace InstallerSupport.API.Controllers;
 
 [ApiController]
 [Route("api/cases")]
-[Authorize(Roles = "Elektriker")]
+[Authorize]
 public class SupportCasesController : ControllerBase
 {
     private readonly ISupportCaseService _supportCaseService;
@@ -20,6 +20,7 @@ public class SupportCasesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Elektriker")]
     public async Task<IActionResult> Create(
         CreateSupportCaseRequest request)
     {
@@ -38,19 +39,43 @@ public class SupportCasesController : ControllerBase
         return StatusCode(201, result);
     }
     [HttpGet]
+    [Authorize(Roles = "Elektriker,Support")]
     public async Task<IActionResult> GetCompanyCases()
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (!int.TryParse(userIdClaim, out int userId))
+        if (!int.TryParse(userIdClaim, out var userId))
             return Unauthorized();
 
-        var cases = await _supportCaseService.GetCompanyCasesAsync(userId);
+        if (User.IsInRole("Support"))
+        {
+            var incomingCases = await _supportCaseService.GetIncomingCasesAsync();
+            return Ok(incomingCases);
+        }
 
-        return Ok(cases);
+        var companyCases = await _supportCaseService.GetCompanyCasesAsync(userId);
+        return Ok(companyCases);
+    }
+    [HttpGet("{caseId:int}")]
+    [Authorize(Roles = "Elektriker,Support")]
+    public async Task<IActionResult> GetCaseDetails(int caseId)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var details = await _supportCaseService.GetCaseDetailsAsync(
+            userId, caseId, User.IsInRole("Support"));
+
+        if (details == null)
+            return NotFound("Ärendet hittades inte.");
+
+        return Ok(details);
     }
 
     [HttpPost("{caseId}/comments")]
+    [Authorize(Roles = "Elektriker")]
     public async Task<IActionResult> AddComment(
     int caseId, AddCommentRequest request)
     {

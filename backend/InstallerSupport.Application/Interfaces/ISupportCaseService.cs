@@ -7,9 +7,15 @@ public interface ISupportCaseService
     Task<CreateSupportCaseResponse?> CreateAsync(
         int userId,
         CreateSupportCaseRequest request);
-    Task<List<SupportCaseResponse>> GetCompanyCasesAsync(int userId);
+
+    Task<List<SupportCaseResponse>> GetCompanyCasesAsync(
+        int userId);
+
     Task<AddCommentResponse?> AddCommentAsync(
-    int userId,
-    int caseId,
-    AddCommentRequest request);
+        int userId,
+        int caseId,
+        AddCommentRequest request);
+
+    Task<List<SupportCaseResponse>> GetIncomingCasesAsync();
+    Task<SupportCaseDetailsResponse?> GetCaseDetailsAsync(int userId, int caseId, bool isSupport);
 }

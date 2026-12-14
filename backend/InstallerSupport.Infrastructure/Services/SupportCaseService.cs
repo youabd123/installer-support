@@ -119,4 +119,59 @@ public class SupportCaseService : ISupportCaseService
             CreatedAt = comment.CreatedAt
         };
     }
+
+    public async Task<List<SupportCaseResponse>> GetIncomingCasesAsync()
+    {
+        return await _context.SupportCases
+            .Where(c => c.Status != "Avslutad")
+            .OrderBy(c => c.CreatedAt)
+            .Select(c => new SupportCaseResponse
+            {
+                SupportCaseId = c.SupportCaseId,
+                InstallationId = c.InstallationId,
+                Title = c.Title,
+                Status = c.Status,
+                CreatedAt = c.CreatedAt
+            })
+            .ToListAsync();
+    }
+    public async Task<SupportCaseDetailsResponse?> GetCaseDetailsAsync(
+    int userId, int caseId, bool isSupport)
+    {
+        var details = await (
+            from supportCase in _context.SupportCases
+            join installation in _context.Installations
+                on supportCase.InstallationId equals installation.InstallationId
+            where supportCase.SupportCaseId == caseId
+                && (isSupport || _context.DomainUsers.Any(user =>
+                    user.UserId == userId && user.CompanyId == installation.CompanyId))
+            select new SupportCaseDetailsResponse
+            {
+                SupportCaseId = supportCase.SupportCaseId,
+                InstallationId = installation.InstallationId,
+                InstallationAlias = installation.Alias,
+                Title = supportCase.Title,
+                Description = supportCase.Description,
+                Status = supportCase.Status
+            }).SingleOrDefaultAsync();
+
+        if (details == null)
+            return null;
+
+        details.Comments = await _context.Comments
+            .Where(comment => comment.SupportCaseId == details.SupportCaseId)
+            .OrderBy(comment => comment.CreatedAt)
+            .ThenBy(comment => comment.CommentId)
+            .Select(comment => new AddCommentResponse
+            {
+                CommentId = comment.CommentId,
+                SupportCaseId = comment.SupportCaseId,
+                UserId = comment.UserId,
+                Message = comment.Message,
+                CreatedAt = comment.CreatedAt
+            })
+            .ToListAsync();
+
+        return details;
+    }
 }
