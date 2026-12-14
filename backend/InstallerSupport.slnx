@@ -3,4 +3,5 @@
   <Project Path="InstallerSupport.Application/InstallerSupport.Application.csproj" />
   <Project Path="InstallerSupport.Domain/InstallerSupport.Domain.csproj" />
   <Project Path="InstallerSupport.Infrastructure/InstallerSupport.Infrastructure.csproj" />
+  <Project Path="InstallerSupport.UnitTests/InstallerSupport.UnitTests.csproj" />
 </Solution>
