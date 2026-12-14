@@ -49,4 +49,23 @@ public class SupportCasesController : ControllerBase
 
         return Ok(cases);
     }
+
+    [HttpPost("{caseId}/comments")]
+    public async Task<IActionResult> AddComment(
+    int caseId, AddCommentRequest request)
+    {
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var result = await _supportCaseService
+            .AddCommentAsync(userId, caseId, request);
+
+        if (result == null)
+            return NotFound("Ärendet hittades inte.");
+
+        return StatusCode(201, result);
+    }
 }
