@@ -8,4 +8,8 @@ public interface ISupportCaseService
         int userId,
         CreateSupportCaseRequest request);
     Task<List<SupportCaseResponse>> GetCompanyCasesAsync(int userId);
+    Task<AddCommentResponse?> AddCommentAsync(
+    int userId,
+    int caseId,
+    AddCommentRequest request);
 }

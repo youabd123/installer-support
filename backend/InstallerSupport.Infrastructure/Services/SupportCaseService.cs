@@ -80,4 +80,43 @@ public class SupportCaseService : ISupportCaseService
             })
             .ToListAsync();
     }
+    public async Task<AddCommentResponse?> AddCommentAsync(
+    int userId, int caseId, AddCommentRequest request)
+    {
+        var user = await _context.DomainUsers
+            .FirstOrDefaultAsync(u => u.UserId == userId);
+
+        if (user == null || user.CompanyId == null)
+            return null;
+
+        var supportCase = await _context.SupportCases
+            .FirstOrDefaultAsync(c =>
+                c.SupportCaseId == caseId &&
+                _context.Installations.Any(i =>
+                    i.InstallationId == c.InstallationId &&
+                    i.CompanyId == user.CompanyId));
+
+        if (supportCase == null)
+            return null;
+
+        var comment = new Comment
+        {
+            SupportCaseId = caseId,
+            UserId = userId,
+            Message = request.Message,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.Comments.Add(comment);
+        await _context.SaveChangesAsync();
+
+        return new AddCommentResponse
+        {
+            CommentId = comment.CommentId,
+            SupportCaseId = comment.SupportCaseId,
+            UserId = comment.UserId,
+            Message = comment.Message,
+            CreatedAt = comment.CreatedAt
+        };
+    }
 }
