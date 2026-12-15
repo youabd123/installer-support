@@ -194,6 +194,27 @@ public class SupportCaseService : ISupportCaseService
             ? UpdateCaseStatusResult.Closed
             : UpdateCaseStatusResult.NotFound;
     }
+    public async Task<CloseCaseResult> CloseCaseAsync(int caseId, CloseCaseRequest request)
+    {
+        var closedAt = DateTime.UtcNow;
+        var updatedRows = await _context.SupportCases
+            .Where(c => c.SupportCaseId == caseId && c.Status != "Avslutad")
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(c => c.Status, "Avslutad")
+                .SetProperty(c => c.Solution, request.Solution)
+                .SetProperty(c => c.Outcome, request.Outcome)
+                .SetProperty(c => c.ClosedAt, (DateTime?)closedAt));
+
+        if (updatedRows > 0)
+            return CloseCaseResult.Closed;
+
+        var caseExists = await _context.SupportCases
+            .AnyAsync(c => c.SupportCaseId == caseId);
+
+        return caseExists
+            ? CloseCaseResult.AlreadyClosed
+            : CloseCaseResult.NotFound;
+    }
 
     public async Task<LinkCaseProductResult> LinkCaseProductAsync(
     int caseId, LinkCaseProductRequest request)
