@@ -22,6 +22,7 @@ public interface ISupportCaseService
     Task<LinkCaseProductResult> LinkCaseProductAsync(int caseId, LinkCaseProductRequest request);
     Task<List<InstallationProductResponse>?> GetInstallationProductsAsync(int installationId);
     Task<CloseCaseResult> CloseCaseAsync(int caseId, CloseCaseRequest request);
+    Task<int> CountAvoidedVisitsAsync();
 }
 public enum UpdateCaseStatusResult
 {

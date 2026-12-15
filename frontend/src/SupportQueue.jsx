@@ -211,8 +211,18 @@ function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged, onClosed
   )
 }
 
+function AvoidedVisits({ token }) {
+  const { data, hasError } = useCaseData('/api/statistics/avoided-visits', token)
+
+  if (hasError) return <p role="alert">Det gick inte att hämta antalet undvikna återbesök.</p>
+  if (data === null) return <p role="status">Laddar antal undvikna återbesök…</p>
+
+  return <p>Undvikna återbesök: <strong>{data.count}</strong></p>
+}
+
 export default function SupportQueue({ token, canChangeStatus }) {
   const [selectedCaseId, setSelectedCaseId] = useState(null)
+  const [statisticsVersion, setStatisticsVersion] = useState(0)
   const { data: cases, setData: setCases, hasError } = useCaseData('/api/cases', token)
 
   function updateStatusInQueue(caseId, status) {
@@ -220,31 +230,37 @@ export default function SupportQueue({ token, canChangeStatus }) {
       item.supportCaseId === caseId ? { ...item, status } : item,
     ))
   }
-    function removeClosedCase(caseId) {
+
+  function removeClosedCase(caseId) {
     setCases((current) => current.filter((item) => item.supportCaseId !== caseId))
     setSelectedCaseId((current) => current === caseId ? null : current)
+    setStatisticsVersion((current) => current + 1)
   }
-
 
   if (hasError) return <p role="alert">Det gick inte att hämta ärendena.</p>
   if (cases === null) return <p role="status">Laddar ärenden…</p>
-  if (cases.length === 0) return <p>Det finns inga ärenden att visa.</p>
 
   return (
     <>
-      <ol>
-        {cases.map((item) => (
-          <li key={item.supportCaseId}>
-            <button
-              type="button"
-              aria-pressed={selectedCaseId === item.supportCaseId}
-              onClick={() => setSelectedCaseId(item.supportCaseId)}
-            >
-              {item.title} – {item.status}
-            </button>
-          </li>
-        ))}
-      </ol>
+      {canChangeStatus && <AvoidedVisits key={statisticsVersion} token={token} />}
+
+      {cases.length === 0 ? (
+        <p>Det finns inga ärenden att visa.</p>
+      ) : (
+        <ol>
+          {cases.map((item) => (
+            <li key={item.supportCaseId}>
+              <button
+                type="button"
+                aria-pressed={selectedCaseId === item.supportCaseId}
+                onClick={() => setSelectedCaseId(item.supportCaseId)}
+              >
+                {item.title} – {item.status}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
 
       {selectedCaseId !== null && (
         <CaseDetails
@@ -253,7 +269,7 @@ export default function SupportQueue({ token, canChangeStatus }) {
           token={token}
           canChangeStatus={canChangeStatus}
           onStatusChanged={updateStatusInQueue}
-                    onClosed={removeClosedCase}
+          onClosed={removeClosedCase}
         />
       )}
     </>
