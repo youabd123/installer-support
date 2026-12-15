@@ -107,6 +107,21 @@ public class SupportCasesController : ControllerBase
             _ => StatusCode(500)
         };
     }
+    [HttpPost("{caseId:int}/close")]
+    [Authorize(Roles = "Support")]
+    public async Task<IActionResult> CloseCase(int caseId, CloseCaseRequest request)
+    {
+        var result = await _supportCaseService.CloseCaseAsync(caseId, request);
+
+        return result switch
+        {
+            CloseCaseResult.Closed => NoContent(),
+            CloseCaseResult.NotFound => NotFound("Ärendet hittades inte."),
+            CloseCaseResult.AlreadyClosed => Conflict("Ärendet är redan avslutat."),
+            _ => StatusCode(500)
+        };
+    }
+
     [HttpPost("{caseId}/comments")]
     [Authorize(Roles = "Elektriker")]
     public async Task<IActionResult> AddComment(

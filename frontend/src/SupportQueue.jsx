@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import CaseCloseForm from './CaseCloseForm.jsx'
 
 function useCaseData(path, token) {
   const [data, setData] = useState(null)
@@ -114,7 +115,7 @@ function CaseProductForm({ caseId, installationId, installationProductId, token 
     </form>
   )
 }
-function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged }) {
+function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged, onClosed }) {
   const { data: details, setData: setDetails, hasError } =
     useCaseData(`/api/cases/${caseId}`, token)
   const [isSaving, setIsSaving] = useState(false)
@@ -192,6 +193,10 @@ function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged }) {
     token={token}
   />
 )}
+      {canChangeStatus && details.status !== 'Avslutad' && (
+        <CaseCloseForm caseId={caseId} token={token} onClosed={onClosed} />
+      )}
+
       <h3>Kommentarer</h3>
       {details.comments.length === 0 ? (
         <p>Det finns inga kommentarer ännu.</p>
@@ -215,6 +220,11 @@ export default function SupportQueue({ token, canChangeStatus }) {
       item.supportCaseId === caseId ? { ...item, status } : item,
     ))
   }
+    function removeClosedCase(caseId) {
+    setCases((current) => current.filter((item) => item.supportCaseId !== caseId))
+    setSelectedCaseId((current) => current === caseId ? null : current)
+  }
+
 
   if (hasError) return <p role="alert">Det gick inte att hämta ärendena.</p>
   if (cases === null) return <p role="status">Laddar ärenden…</p>
@@ -243,6 +253,7 @@ export default function SupportQueue({ token, canChangeStatus }) {
           token={token}
           canChangeStatus={canChangeStatus}
           onStatusChanged={updateStatusInQueue}
+                    onClosed={removeClosedCase}
         />
       )}
     </>

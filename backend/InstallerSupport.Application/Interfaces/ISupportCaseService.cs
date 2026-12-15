@@ -21,6 +21,7 @@ public interface ISupportCaseService
     Task<UpdateCaseStatusResult> UpdateStatusAsync(int caseId, UpdateCaseStatusRequest request);
     Task<LinkCaseProductResult> LinkCaseProductAsync(int caseId, LinkCaseProductRequest request);
     Task<List<InstallationProductResponse>?> GetInstallationProductsAsync(int installationId);
+    Task<CloseCaseResult> CloseCaseAsync(int caseId, CloseCaseRequest request);
 }
 public enum UpdateCaseStatusResult
 {
@@ -33,4 +34,11 @@ public enum LinkCaseProductResult
     Linked,
     CaseNotFound,
     ProductNotInInstallation
+}
+
+public enum CloseCaseResult
+{
+    Closed,
+    NotFound,
+    AlreadyClosed
 }
