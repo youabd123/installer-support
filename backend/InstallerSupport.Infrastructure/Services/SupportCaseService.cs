@@ -221,6 +221,24 @@ public class SupportCaseService : ISupportCaseService
             supportCase.Status == "Avslutad" &&
             supportCase.Outcome == "Löst på distans");
     }
+    public Task<List<ProductStatisticsResponse>> GetProductStatisticsAsync()
+    {
+        return (
+            from supportCase in _context.SupportCases
+            join installationProduct in _context.InstallationProducts
+                on supportCase.InstallationProductId equals (int?)installationProduct.InstallationProductId
+            join product in _context.Products
+                on installationProduct.ProductId equals product.ProductId
+            group supportCase by new { product.Model, product.FirmwareVersion } into productGroup
+            orderby productGroup.Key.Model, productGroup.Key.FirmwareVersion
+            select new ProductStatisticsResponse
+            {
+                Model = productGroup.Key.Model,
+                FirmwareVersion = productGroup.Key.FirmwareVersion,
+                CaseCount = productGroup.Count()
+            })
+            .ToListAsync();
+    }
 
     public async Task<LinkCaseProductResult> LinkCaseProductAsync(
     int caseId, LinkCaseProductRequest request)

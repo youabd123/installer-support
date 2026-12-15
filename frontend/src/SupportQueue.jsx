@@ -219,6 +219,43 @@ function AvoidedVisits({ token }) {
 
   return <p>Undvikna återbesök: <strong>{data.count}</strong></p>
 }
+export function ProductStatistics({ token }) {
+  const { data: statistics, hasError } =
+    useCaseData('/api/statistics/products', token)
+
+  if (hasError) {
+    return <p role="alert">Det gick inte att hämta produktstatistiken.</p>
+  }
+
+  if (statistics === null) {
+    return <p role="status">Laddar produktstatistik…</p>
+  }
+
+  if (statistics.length === 0) {
+    return <p>Det finns ingen produktstatistik att visa.</p>
+  }
+
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Produktmodell</th>
+          <th scope="col">Firmwareversion</th>
+          <th scope="col">Antal ärenden</th>
+        </tr>
+      </thead>
+      <tbody>
+        {statistics.map((row) => (
+          <tr key={JSON.stringify([row.model, row.firmwareVersion])}>
+            <td>{row.model}</td>
+            <td>{row.firmwareVersion}</td>
+            <td>{row.caseCount}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
 
 export default function SupportQueue({ token, canChangeStatus }) {
   const [selectedCaseId, setSelectedCaseId] = useState(null)
