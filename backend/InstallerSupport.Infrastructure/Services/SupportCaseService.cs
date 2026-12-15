@@ -215,6 +215,12 @@ public class SupportCaseService : ISupportCaseService
             ? CloseCaseResult.AlreadyClosed
             : CloseCaseResult.NotFound;
     }
+    public Task<int> CountAvoidedVisitsAsync()
+    {
+        return _context.SupportCases.CountAsync(supportCase =>
+            supportCase.Status == "Avslutad" &&
+            supportCase.Outcome == "Löst på distans");
+    }
 
     public async Task<LinkCaseProductResult> LinkCaseProductAsync(
     int caseId, LinkCaseProductRequest request)
