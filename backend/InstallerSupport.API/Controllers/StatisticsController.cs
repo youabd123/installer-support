@@ -22,4 +22,12 @@ public class StatisticsController : ControllerBase
         var count = await _supportCaseService.CountAvoidedVisitsAsync();
         return Ok(new { count });
     }
+    [HttpGet("products")]
+    [Authorize(Roles = "Kvalitet")]
+    public async Task<IActionResult> GetProducts()
+    {
+        var statistics = await _supportCaseService.GetProductStatisticsAsync();
+        return Ok(statistics);
+    }
+
 }

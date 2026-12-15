@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import SupportQueue from './SupportQueue.jsx'
+import SupportQueue, { ProductStatistics } from './SupportQueue.jsx'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -31,10 +31,9 @@ export default function App() {
 
       const login = await response.json()
 
-      if (login.role !== 'Support' && login.role !== 'Elektriker') {
-  setError('Logga in med ett support- eller elektrikerkonto.')
-  return
-
+            if (!['Support', 'Elektriker', 'Kvalitet'].includes(login.role)) {
+        setError('Det här kontot saknar behörighet till appen.')
+        return
       }
 
       setSession(login)
@@ -43,6 +42,14 @@ export default function App() {
     } finally {
       setIsSigningIn(false)
     }
+  }
+  if (session?.role === 'Kvalitet') {
+    return (
+      <main>
+        <h1>Produktstatistik</h1>
+        <ProductStatistics token={session.token} />
+      </main>
+    )
   }
 
   return (
