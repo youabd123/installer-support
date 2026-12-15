@@ -174,4 +174,23 @@ public class SupportCaseService : ISupportCaseService
 
         return details;
     }
+
+    public async Task<UpdateCaseStatusResult> UpdateStatusAsync(
+    int caseId, UpdateCaseStatusRequest request)
+    {
+        var updatedRows = await _context.SupportCases
+            .Where(c => c.SupportCaseId == caseId && c.Status != "Avslutad")
+            .ExecuteUpdateAsync(setters =>
+                setters.SetProperty(c => c.Status, request.Status));
+
+        if (updatedRows > 0)
+            return UpdateCaseStatusResult.Updated;
+
+        var caseExists = await _context.SupportCases
+            .AnyAsync(c => c.SupportCaseId == caseId);
+
+        return caseExists
+            ? UpdateCaseStatusResult.Closed
+            : UpdateCaseStatusResult.NotFound;
+    }
 }
