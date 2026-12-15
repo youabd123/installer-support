@@ -88,8 +88,25 @@ public class SupportCasesController : ControllerBase
             UpdateCaseStatusResult.Closed => Conflict("Ärendet är redan avslutat."),
             _ => StatusCode(500)
         };
-    }
 
+
+    }
+    [HttpPatch("{caseId:int}/product")]
+    [Authorize(Roles = "Support")]
+    public async Task<IActionResult> LinkCaseProduct(
+    int caseId, LinkCaseProductRequest request)
+    {
+        var result = await _supportCaseService.LinkCaseProductAsync(caseId, request);
+
+        return result switch
+        {
+            LinkCaseProductResult.Linked => NoContent(),
+            LinkCaseProductResult.CaseNotFound => NotFound("Ärendet hittades inte."),
+            LinkCaseProductResult.ProductNotInInstallation =>
+                BadRequest("Produkten tillhör inte ärendets installation."),
+            _ => StatusCode(500)
+        };
+    }
     [HttpPost("{caseId}/comments")]
     [Authorize(Roles = "Elektriker")]
     public async Task<IActionResult> AddComment(

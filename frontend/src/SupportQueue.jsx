@@ -32,7 +32,88 @@ function useCaseData(path, token) {
 
   return { data, setData, hasError }
 }
+function CaseProductForm({ caseId, installationId, installationProductId, token }) {
+  const { data: products, hasError } =
+    useCaseData(`/api/installations/${installationId}/products`, token)
 
+  const [linkedProductId, setLinkedProductId] =
+    useState(String(installationProductId ?? ''))
+  const [selectedProductId, setSelectedProductId] =
+    useState(String(installationProductId ?? ''))
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+
+  async function handleSave(event) {
+    event.preventDefault()
+    setSaveError('')
+    setIsSaving(true)
+
+    try {
+      const response = await fetch(`/api/cases/${caseId}/product`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          installationProductId: Number(selectedProductId),
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+
+      setLinkedProductId(selectedProductId)
+    } catch {
+      setSaveError('Det gick inte att koppla produkten till ärendet.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  if (hasError) return <p role="alert">Det gick inte att hämta produkterna.</p>
+  if (products === null) return <p role="status">Laddar produkter…</p>
+  if (products.length === 0) return <p>Installationen saknar produkter.</p>
+
+  const linkedProduct = products.find(
+    (product) => String(product.installationProductId) === linkedProductId,
+  )
+
+  return (
+    <form onSubmit={handleSave}>
+      <p aria-live="polite">
+        {linkedProduct
+          ? `${linkedProduct.name} är kopplad till ärendet.`
+          : 'Ingen produkt är kopplad till ärendet.'}
+      </p>
+
+      <label htmlFor="case-product">Produkt</label>
+      <select
+        id="case-product"
+        value={selectedProductId}
+        onChange={(event) => setSelectedProductId(event.target.value)}
+        disabled={isSaving}
+        required
+      >
+        <option value="">Välj produkt</option>
+        {products.map((product) => (
+          <option key={product.installationProductId} value={product.installationProductId}>
+            {product.name} ({product.model})
+          </option>
+        ))}
+      </select>
+      <button
+        type="submit"
+        disabled={isSaving || !selectedProductId || selectedProductId === linkedProductId}
+      >
+        {isSaving ? 'Sparar…' : 'Spara produkt'}
+      </button>
+
+      {saveError && <p role="alert">{saveError}</p>}
+    </form>
+  )
+}
 function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged }) {
   const { data: details, setData: setDetails, hasError } =
     useCaseData(`/api/cases/${caseId}`, token)
@@ -103,7 +184,14 @@ function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged }) {
           {saveError && <p role="alert">{saveError}</p>}
         </form>
       )}
-
+{canChangeStatus && (
+  <CaseProductForm
+    caseId={caseId}
+    installationId={details.installationId}
+    installationProductId={details.installationProductId}
+    token={token}
+  />
+)}
       <h3>Kommentarer</h3>
       {details.comments.length === 0 ? (
         <p>Det finns inga kommentarer ännu.</p>

@@ -19,10 +19,18 @@ public interface ISupportCaseService
     Task<List<SupportCaseResponse>> GetIncomingCasesAsync();
     Task<SupportCaseDetailsResponse?> GetCaseDetailsAsync(int userId, int caseId, bool isSupport);
     Task<UpdateCaseStatusResult> UpdateStatusAsync(int caseId, UpdateCaseStatusRequest request);
+    Task<LinkCaseProductResult> LinkCaseProductAsync(int caseId, LinkCaseProductRequest request);
+    Task<List<InstallationProductResponse>?> GetInstallationProductsAsync(int installationId);
 }
 public enum UpdateCaseStatusResult
 {
     Updated,
     NotFound,
     Closed
+}
+public enum LinkCaseProductResult
+{
+    Linked,
+    CaseNotFound,
+    ProductNotInInstallation
 }

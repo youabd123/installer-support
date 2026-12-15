@@ -149,6 +149,7 @@ public class SupportCaseService : ISupportCaseService
             {
                 SupportCaseId = supportCase.SupportCaseId,
                 InstallationId = installation.InstallationId,
+                InstallationProductId = isSupport ? supportCase.InstallationProductId : null,
                 InstallationAlias = installation.Alias,
                 Title = supportCase.Title,
                 Description = supportCase.Description,
@@ -192,5 +193,51 @@ public class SupportCaseService : ISupportCaseService
         return caseExists
             ? UpdateCaseStatusResult.Closed
             : UpdateCaseStatusResult.NotFound;
+    }
+
+    public async Task<LinkCaseProductResult> LinkCaseProductAsync(
+    int caseId, LinkCaseProductRequest request)
+    {
+        var updatedRows = await _context.SupportCases
+            .Where(supportCase => supportCase.SupportCaseId == caseId
+                && _context.InstallationProducts.Any(product =>
+                    product.InstallationProductId == request.InstallationProductId
+                    && product.InstallationId == supportCase.InstallationId))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(
+                supportCase => supportCase.InstallationProductId,
+                (int?)request.InstallationProductId));
+
+        if (updatedRows > 0)
+            return LinkCaseProductResult.Linked;
+
+        var caseExists = await _context.SupportCases
+            .AnyAsync(supportCase => supportCase.SupportCaseId == caseId);
+
+        return caseExists
+            ? LinkCaseProductResult.ProductNotInInstallation
+            : LinkCaseProductResult.CaseNotFound;
+    }
+
+    public async Task<List<InstallationProductResponse>?> GetInstallationProductsAsync(
+    int installationId)
+    {
+        var installationExists = await _context.Installations
+            .AnyAsync(installation => installation.InstallationId == installationId);
+
+        if (!installationExists)
+            return null;
+
+        return await (
+            from link in _context.InstallationProducts
+            join product in _context.Products on link.ProductId equals product.ProductId
+            where link.InstallationId == installationId
+            orderby product.Model, product.Name, link.InstallationProductId
+            select new InstallationProductResponse
+            {
+                InstallationProductId = link.InstallationProductId,
+                Name = product.Name,
+                Model = product.Model,
+                FirmwareVersion = product.FirmwareVersion
+            }).ToListAsync();
     }
 }
