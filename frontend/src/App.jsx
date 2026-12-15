@@ -31,9 +31,10 @@ export default function App() {
 
       const login = await response.json()
 
-      if (login.role !== 'Support') {
-        setError('Logga in med ett supportkonto för att öppna supportkön.')
-        return
+      if (login.role !== 'Support' && login.role !== 'Elektriker') {
+  setError('Logga in med ett support- eller elektrikerkonto.')
+  return
+
       }
 
       setSession(login)
@@ -46,10 +47,10 @@ export default function App() {
 
   return (
     <main>
-      <h1>Inkommande ärenden</h1>
+      <h1>{session?.role === 'Elektriker' ? 'Mina ärenden' : 'Inkommande ärenden'}</h1>
 
       {session ? (
-        <SupportQueue token={session.token} />
+        <SupportQueue token={session.token} canChangeStatus={session.role === 'Support'} />
       ) : (
         <form onSubmit={handleLogin}>
           <div>

@@ -74,6 +74,22 @@ public class SupportCasesController : ControllerBase
         return Ok(details);
     }
 
+    [HttpPatch("{caseId:int}/status")]
+    [Authorize(Roles = "Support")]
+    public async Task<IActionResult> UpdateStatus(
+    int caseId, UpdateCaseStatusRequest request)
+    {
+        var result = await _supportCaseService.UpdateStatusAsync(caseId, request);
+
+        return result switch
+        {
+            UpdateCaseStatusResult.Updated => NoContent(),
+            UpdateCaseStatusResult.NotFound => NotFound("Ärendet hittades inte."),
+            UpdateCaseStatusResult.Closed => Conflict("Ärendet är redan avslutat."),
+            _ => StatusCode(500)
+        };
+    }
+
     [HttpPost("{caseId}/comments")]
     [Authorize(Roles = "Elektriker")]
     public async Task<IActionResult> AddComment(

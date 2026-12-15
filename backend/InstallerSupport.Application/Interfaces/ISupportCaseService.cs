@@ -18,4 +18,11 @@ public interface ISupportCaseService
 
     Task<List<SupportCaseResponse>> GetIncomingCasesAsync();
     Task<SupportCaseDetailsResponse?> GetCaseDetailsAsync(int userId, int caseId, bool isSupport);
+    Task<UpdateCaseStatusResult> UpdateStatusAsync(int caseId, UpdateCaseStatusRequest request);
+}
+public enum UpdateCaseStatusResult
+{
+    Updated,
+    NotFound,
+    Closed
 }
