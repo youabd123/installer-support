@@ -56,7 +56,26 @@ public class SupportCaseService : ISupportCaseService
             Status = supportCase.Status,
             CreatedAt = supportCase.CreatedAt
         };
+
     }
+
+    public Task<List<InstallationListItemResponse>> GetCompanyInstallationsAsync(int userId)
+    {
+        return _context.Installations
+            .Where(installation => _context.DomainUsers.Any(user =>
+                user.UserId == userId && user.CompanyId == installation.CompanyId))
+            .OrderBy(installation => installation.Alias)
+            .ThenBy(installation => installation.InstallationId)
+            .Select(installation => new InstallationListItemResponse
+            {
+                InstallationId = installation.InstallationId,
+                Alias = installation.Alias,
+                ReferenceNumber = installation.ReferenceNumber
+            })
+            .ToListAsync();
+    }
+
+   
     public async Task<List<SupportCaseResponse>> GetCompanyCasesAsync(int userId)
     {
         var user = await _context.DomainUsers

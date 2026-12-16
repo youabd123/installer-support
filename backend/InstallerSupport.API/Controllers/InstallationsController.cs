@@ -1,6 +1,7 @@
 ﻿using InstallerSupport.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace InstallerSupport.API.Controllers;
 
@@ -14,6 +15,17 @@ public class InstallationsController : ControllerBase
     public InstallationsController(ISupportCaseService supportCaseService)
     {
         _supportCaseService = supportCaseService;
+    }
+    [HttpGet]
+    [Authorize(Roles = "Elektriker")]
+    public async Task<IActionResult> GetCompanyInstallations()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var installations = await _supportCaseService.GetCompanyInstallationsAsync(userId);
+        return Ok(installations);
     }
 
     [HttpGet("{installationId:int}/products")]
