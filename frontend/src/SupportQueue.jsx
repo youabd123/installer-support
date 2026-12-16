@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import CaseCloseForm from './CaseCloseForm.jsx'
 import CreateCaseForm from './CreateCaseForm.jsx'
+import CaseCommentForm from './CaseCommentForm.jsx'
 
 function useCaseData(path, token) {
   const [data, setData] = useState(null)
@@ -207,6 +208,16 @@ function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged, onClosed
             <li key={comment.commentId}>{comment.message}</li>
           ))}
         </ul>
+        )}
+           {!canChangeStatus && (
+        <CaseCommentForm
+          caseId={caseId}
+          token={token}
+          onCommentAdded={(comment) => setDetails((current) => ({
+            ...current,
+            comments: [...current.comments, comment],
+          }))}
+        />
       )}
     </section>
   )
