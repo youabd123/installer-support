@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:?Sätt DB_PASSWORD i .env}"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD"
+          /opt/mssql-tools18/bin/sqlcmd
+          -S localhost -U sa -C -b -Q "SELECT 1" > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: InstallerSupport.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__ApplyMigrations: "true"
+      ConnectionStrings__DefaultConnection: >-
+        Server=db,1433;Database=InstallerSupportDB;User ID=sa;
+        Password="${DB_PASSWORD:?Sätt DB_PASSWORD i .env}";
+        Encrypt=True;TrustServerCertificate=True
+      Jwt__Key: "${JWT_KEY:?Sätt JWT_KEY i .env}"
+      Seed__Password: "${SEED_PASSWORD:?Sätt SEED_PASSWORD i .env}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
+volumes:
+  sql-data:

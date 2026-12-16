@@ -1,0 +1,11 @@
+**/bin
+**/obj
+**/.vs
+**/*.user
+**/*.suo
+**/*.http
+**/.env
+**/.env.*
+.github
+InstallerSupport.UnitTests
+InstallerSupport.IntegrationTests
