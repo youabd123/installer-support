@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import CaseCloseForm from './CaseCloseForm.jsx'
+import CreateCaseForm from './CreateCaseForm.jsx'
 
 function useCaseData(path, token) {
   const [data, setData] = useState(null)
@@ -256,6 +257,15 @@ export function ProductStatistics({ token }) {
     </table>
   )
 }
+function CompanyCaseForm({ token, onCreated }) {
+  const { data: installations, hasError } = useCaseData('/api/installations', token)
+
+  if (hasError) return <p role="alert">Det gick inte att hämta installationerna.</p>
+  if (installations === null) return <p role="status">Laddar installationer…</p>
+  if (installations.length === 0) return <p>Ditt företag har inga installationer att välja.</p>
+
+  return <CreateCaseForm installations={installations} token={token} onCreated={onCreated} />
+}
 
 export default function SupportQueue({ token, canChangeStatus }) {
   const [selectedCaseId, setSelectedCaseId] = useState(null)
@@ -280,7 +290,12 @@ export default function SupportQueue({ token, canChangeStatus }) {
   return (
     <>
       {canChangeStatus && <AvoidedVisits key={statisticsVersion} token={token} />}
-
+      {!canChangeStatus && (
+        <CompanyCaseForm
+          token={token}
+          onCreated={(createdCase) => setCases((current) => [createdCase, ...current])}
+        />
+      )}
       {cases.length === 0 ? (
         <p>Det finns inga ärenden att visa.</p>
       ) : (
