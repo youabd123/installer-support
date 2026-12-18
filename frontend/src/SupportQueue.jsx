@@ -232,8 +232,94 @@ function AvoidedVisits({ token }) {
   return <p>Undvikna återbesök: <strong>{data.count}</strong></p>
 }
 export function ProductStatistics({ token }) {
-  const { data: statistics, hasError } =
-    useCaseData('/api/statistics/products', token)
+  const [search, setSearch] = useState({ query: '', id: 0 })
+  const [dateError, setDateError] = useState('')
+
+  const path = search.query
+    ? `/api/statistics/products?${search.query}`
+    : '/api/statistics/products'
+
+  function applySearch(query) {
+    setDateError('')
+    setSearch((current) => ({ query, id: current.id + 1 }))
+  }
+
+  function handleSearch(event) {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+    const fromDate = formData.get('fromDate')
+    const toDate = formData.get('toDate')
+
+    if (fromDate && toDate && fromDate > toDate) {
+      setDateError('Från-datum får inte vara senare än till-datum.')
+      return
+    }
+
+    const params = new URLSearchParams()
+
+    for (const [name, value] of formData) {
+      const trimmedValue = String(value).trim()
+      if (trimmedValue) {
+        params.set(name, trimmedValue)
+      }
+    }
+
+    applySearch(params.toString())
+  }
+
+  return (
+    <>
+      <form onSubmit={handleSearch} onReset={() => applySearch('')}>
+        <fieldset>
+          <legend>Filtrera produktstatistik</legend>
+
+          <div>
+            <label>
+              Produktmodell
+              <input name="model" type="text" />
+            </label>
+          </div>
+
+          <div>
+            <label>
+              Firmwareversion
+              <input name="firmwareVersion" type="text" />
+            </label>
+          </div>
+
+          <div>
+            <label>
+              Från-datum (UTC)
+              <input name="fromDate" type="date" />
+            </label>
+          </div>
+
+          <div>
+            <label>
+              Till-datum (UTC)
+              <input name="toDate" type="date" />
+            </label>
+          </div>
+
+          <button type="submit">Filtrera</button>
+          <button type="reset">Rensa filter</button>
+          {dateError && <p role="alert">{dateError}</p>}
+        </fieldset>
+      </form>
+
+      <ProductStatisticsResults
+        key={search.id}
+        path={path}
+        token={token}
+        hasFilters={search.query !== ''}
+      />
+    </>
+  )
+}
+
+function ProductStatisticsResults({ path, token, hasFilters }) {
+  const { data: statistics, hasError } = useCaseData(path, token)
 
   if (hasError) {
     return <p role="alert">Det gick inte att hämta produktstatistiken.</p>
@@ -244,7 +330,13 @@ export function ProductStatistics({ token }) {
   }
 
   if (statistics.length === 0) {
-    return <p>Det finns ingen produktstatistik att visa.</p>
+    return (
+      <p role="status">
+        {hasFilters
+          ? 'Inga ärenden matchar filtren.'
+          : 'Det finns ingen produktstatistik att visa.'}
+      </p>
+    )
   }
 
   return (
