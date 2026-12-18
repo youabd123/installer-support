@@ -30,5 +30,24 @@ public class StatisticsController : ControllerBase
             var statistics = await _supportCaseService.GetProductStatisticsAsync(filter);
             return Ok(statistics);
         }
+    [HttpPost("products/flag")]
+    [Authorize(Roles = "Kvalitet")]
+    public async Task<IActionResult> FlagProduct(
+    [FromQuery] string? model, [FromQuery] string? firmwareVersion)
+    {
+        if (string.IsNullOrWhiteSpace(model) || string.IsNullOrWhiteSpace(firmwareVersion))
+        {
+            return BadRequest("Ange produktmodell och firmwareversion.");
+        }
 
+        var flagged = await _supportCaseService
+            .FlagProductForInvestigationAsync(model, firmwareVersion);
+
+        if (!flagged)
+        {
+            return NotFound("Produkten hittades inte.");
+        }
+
+        return NoContent();
     }
+}

@@ -24,6 +24,7 @@ public interface ISupportCaseService
     Task<CloseCaseResult> CloseCaseAsync(int caseId, CloseCaseRequest request);
     Task<int> CountAvoidedVisitsAsync();
     Task<List<ProductStatisticsResponse>> GetProductStatisticsAsync(ProductStatisticsFilter filter);
+    Task<bool> FlagProductForInvestigationAsync(string model, string firmwareVersion);
     Task<List<InstallationListItemResponse>> GetCompanyInstallationsAsync(int userId);
 }
 public enum UpdateCaseStatusResult

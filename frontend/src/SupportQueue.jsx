@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CaseCloseForm from './CaseCloseForm.jsx'
 import CreateCaseForm from './CreateCaseForm.jsx'
 import CaseCommentForm from './CaseCommentForm.jsx'
+import ProductInvestigationCell from './ProductInvestigationCell.jsx'
 
 function useCaseData(path, token) {
   const [data, setData] = useState(null)
@@ -243,7 +244,9 @@ export function ProductStatistics({ token }) {
     setDateError('')
     setSearch((current) => ({ query, id: current.id + 1 }))
   }
-
+  function refreshStatistics() {
+    setSearch((current) => ({ ...current, id: current.id + 1 }))
+  }
   function handleSearch(event) {
     event.preventDefault()
 
@@ -313,12 +316,13 @@ export function ProductStatistics({ token }) {
         path={path}
         token={token}
         hasFilters={search.query !== ''}
+        onFlagged={refreshStatistics}
       />
     </>
   )
 }
 
-function ProductStatisticsResults({ path, token, hasFilters }) {
+function ProductStatisticsResults({ path, token, hasFilters, onFlagged }) {
   const { data: statistics, hasError } = useCaseData(path, token)
 
   if (hasError) {
@@ -346,6 +350,7 @@ function ProductStatisticsResults({ path, token, hasFilters }) {
           <th scope="col">Produktmodell</th>
           <th scope="col">Firmwareversion</th>
           <th scope="col">Antal ärenden</th>
+        <th scope="col">Utredningsstatus</th>
         </tr>
       </thead>
       <tbody>
@@ -354,6 +359,7 @@ function ProductStatisticsResults({ path, token, hasFilters }) {
             <td>{row.model}</td>
             <td>{row.firmwareVersion}</td>
             <td>{row.caseCount}</td>
+             <ProductInvestigationCell row={row} token={token} onFlagged={onFlagged} />
           </tr>
         ))}
       </tbody>

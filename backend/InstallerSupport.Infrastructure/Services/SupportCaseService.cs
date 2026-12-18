@@ -258,17 +258,29 @@ public class SupportCaseService : ISupportCaseService
                 && (string.IsNullOrEmpty(firmwareVersion) || product.FirmwareVersion == firmwareVersion)
                 && (fromUtc == null || supportCase.CreatedAt >= fromUtc)
                 && (toUtc == null || supportCase.CreatedAt <= toUtc)
-            group supportCase by new { product.Model, product.FirmwareVersion } into productGroup
+            group product by new { product.Model, product.FirmwareVersion } into productGroup
             orderby productGroup.Key.Model, productGroup.Key.FirmwareVersion
             select new ProductStatisticsResponse
             {
                 Model = productGroup.Key.Model,
                 FirmwareVersion = productGroup.Key.FirmwareVersion,
-                CaseCount = productGroup.Count()
+                CaseCount = productGroup.Count(),
+                UnderInvestigation = productGroup.Max(product =>
+                    product.UnderInvestigation ? 1 : 0) == 1
             })
             .ToListAsync();
     }
+    public async Task<bool> FlagProductForInvestigationAsync(
+    string model, string firmwareVersion)
+    {
+        var updatedRows = await _context.Products
+            .Where(product => product.Model == model
+                && product.FirmwareVersion == firmwareVersion)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(
+                product => product.UnderInvestigation, true));
 
+        return updatedRows > 0;
+    }
     public async Task<LinkCaseProductResult> LinkCaseProductAsync(
     int caseId, LinkCaseProductRequest request)
     {
