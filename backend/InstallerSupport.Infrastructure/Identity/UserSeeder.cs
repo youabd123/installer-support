@@ -50,6 +50,12 @@ public static class UserSeeder
                 Email = "support@example.com",
                 Role = "Support"
             },
+                        new User
+            {
+                FullName = "Support 2",
+                Email = "support2@example.com",
+                Role = "Support"
+            },
             new User
             {
                 FullName = "Kvalitet",

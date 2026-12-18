@@ -3,6 +3,7 @@ import CaseCloseForm from './CaseCloseForm.jsx'
 import CreateCaseForm from './CreateCaseForm.jsx'
 import CaseCommentForm from './CaseCommentForm.jsx'
 import ProductInvestigationCell from './ProductInvestigationCell.jsx'
+import CaseTransferForm from './CaseTransferForm.jsx'
 
 function useCaseData(path, token) {
   const [data, setData] = useState(null)
@@ -196,8 +197,11 @@ function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged, onClosed
     token={token}
   />
 )}
-      {canChangeStatus && details.status !== 'Avslutad' && (
-        <CaseCloseForm caseId={caseId} token={token} onClosed={onClosed} />
+            {canChangeStatus && details.status !== 'Avslutad' && (
+        <>
+          <CaseTransferForm caseId={caseId} token={token} />
+          <CaseCloseForm caseId={caseId} token={token} onClosed={onClosed} />
+        </>
       )}
 
       <h3>Kommentarer</h3>

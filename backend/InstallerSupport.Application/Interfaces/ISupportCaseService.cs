@@ -21,6 +21,8 @@ public interface ISupportCaseService
     Task<UpdateCaseStatusResult> UpdateStatusAsync(int caseId, UpdateCaseStatusRequest request);
     Task<LinkCaseProductResult> LinkCaseProductAsync(int caseId, LinkCaseProductRequest request);
     Task<List<InstallationProductResponse>?> GetInstallationProductsAsync(int installationId);
+    Task<List<SupportColleagueResponse>> GetSupportColleaguesAsync(int currentUserId);
+    Task<bool> TransferCaseAsync(int caseId, int assignedToUserId);
     Task<CloseCaseResult> CloseCaseAsync(int caseId, CloseCaseRequest request);
     Task<int> CountAvoidedVisitsAsync();
     Task<List<ProductStatisticsResponse>> GetProductStatisticsAsync(ProductStatisticsFilter filter);
