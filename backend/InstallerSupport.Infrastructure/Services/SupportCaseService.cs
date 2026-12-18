@@ -240,14 +240,24 @@ public class SupportCaseService : ISupportCaseService
             supportCase.Status == "Avslutad" &&
             supportCase.Outcome == "Löst på distans");
     }
-    public Task<List<ProductStatisticsResponse>> GetProductStatisticsAsync()
+    public Task<List<ProductStatisticsResponse>> GetProductStatisticsAsync(
+     ProductStatisticsFilter filter)
     {
+        var model = filter.Model?.Trim();
+        var firmwareVersion = filter.FirmwareVersion?.Trim();
+        var fromUtc = filter.FromDate?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var toUtc = filter.ToDate?.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+
         return (
             from supportCase in _context.SupportCases
             join installationProduct in _context.InstallationProducts
                 on supportCase.InstallationProductId equals (int?)installationProduct.InstallationProductId
             join product in _context.Products
                 on installationProduct.ProductId equals product.ProductId
+            where (string.IsNullOrEmpty(model) || product.Model == model)
+                && (string.IsNullOrEmpty(firmwareVersion) || product.FirmwareVersion == firmwareVersion)
+                && (fromUtc == null || supportCase.CreatedAt >= fromUtc)
+                && (toUtc == null || supportCase.CreatedAt <= toUtc)
             group supportCase by new { product.Model, product.FirmwareVersion } into productGroup
             orderby productGroup.Key.Model, productGroup.Key.FirmwareVersion
             select new ProductStatisticsResponse

@@ -1,6 +1,7 @@
 ﻿using InstallerSupport.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using InstallerSupport.Application.DTOs;
 
 namespace InstallerSupport.API.Controllers;
 
@@ -23,11 +24,11 @@ public class StatisticsController : ControllerBase
         return Ok(new { count });
     }
     [HttpGet("products")]
-    [Authorize(Roles = "Kvalitet")]
-    public async Task<IActionResult> GetProducts()
-    {
-        var statistics = await _supportCaseService.GetProductStatisticsAsync();
-        return Ok(statistics);
-    }
+        [Authorize(Roles = "Kvalitet")]
+        public async Task<IActionResult> GetProducts([FromQuery] ProductStatisticsFilter filter)
+        {
+            var statistics = await _supportCaseService.GetProductStatisticsAsync(filter);
+            return Ok(statistics);
+        }
 
-}
+    }
