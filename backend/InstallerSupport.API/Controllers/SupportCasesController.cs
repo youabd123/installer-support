@@ -157,6 +157,40 @@ public class SupportCasesController : ControllerBase
 
         return NoContent();
     }
+    [HttpPost("{caseId:int}/reopen-request")]
+    [Authorize(Roles = "Elektriker")]
+    public async Task<IActionResult> RequestCaseReopen(int caseId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            return Forbid();
+        }
+
+        var requested = await _supportCaseService.RequestCaseReopenAsync(caseId, userId);
+
+        if (!requested)
+        {
+            return BadRequest(
+                "Begäran kunde inte registreras. Om det har gått mer än 30 dagar sedan ärendet avslutades behöver du skapa ett nytt ärende.");
+        }
+
+        return NoContent();
+    }
+    [HttpPost("{caseId:int}/reopen")]
+    [Authorize(Roles = "Support")]
+    public async Task<IActionResult> ReopenCase(int caseId)
+    {
+        var reopened = await _supportCaseService.ReopenCaseAsync(caseId);
+
+        if (!reopened)
+        {
+            return Conflict("För att öppna ärendet igen krävs en väntande begäran på ett avslutat ärende.");
+        }
+
+        return NoContent();
+    }
     [HttpPost("{caseId:int}/close")]
     [Authorize(Roles = "Support")]
     public async Task<IActionResult> CloseCase(int caseId, CloseCaseRequest request)

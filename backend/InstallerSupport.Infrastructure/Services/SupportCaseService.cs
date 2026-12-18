@@ -142,7 +142,7 @@ public class SupportCaseService : ISupportCaseService
     public async Task<List<SupportCaseResponse>> GetIncomingCasesAsync()
     {
         return await _context.SupportCases
-            .Where(c => c.Status != "Avslutad")
+            .Where(c => c.Status != "Avslutad" || c.ReopenRequest)
             .OrderBy(c => c.CreatedAt)
             .Select(c => new SupportCaseResponse
             {
@@ -172,7 +172,8 @@ public class SupportCaseService : ISupportCaseService
                 InstallationAlias = installation.Alias,
                 Title = supportCase.Title,
                 Description = supportCase.Description,
-                Status = supportCase.Status
+                Status = supportCase.Status,
+                ReopenRequest = supportCase.ReopenRequest
             }).SingleOrDefaultAsync();
 
         if (details == null)
@@ -232,6 +233,44 @@ public class SupportCaseService : ISupportCaseService
             .ExecuteUpdateAsync(setters => setters.SetProperty(
                 supportCase => supportCase.AssignedToUserId,
                 (int?)assignedToUserId));
+
+        return updatedRows > 0;
+    }
+    public async Task<bool> RequestCaseReopenAsync(int caseId, int userId)
+    {
+        var now = DateTime.UtcNow;
+        var earliestClosedAt = now.AddDays(-30);
+
+        var updatedRows = await _context.SupportCases
+            .Where(supportCase =>
+                supportCase.SupportCaseId == caseId
+                && supportCase.Status == "Avslutad"
+                && supportCase.ClosedAt >= earliestClosedAt
+                && supportCase.ClosedAt <= now
+                && _context.DomainUsers.Any(user =>
+                    user.UserId == userId
+                    && user.Role == "Elektriker"
+                    && user.CompanyId != null
+                    && _context.Installations.Any(installation =>
+                        installation.InstallationId == supportCase.InstallationId
+                        && installation.CompanyId == user.CompanyId)))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(
+                supportCase => supportCase.ReopenRequest,
+                true));
+
+        return updatedRows > 0;
+    }
+    public async Task<bool> ReopenCaseAsync(int caseId)
+    {
+        var updatedRows = await _context.SupportCases
+            .Where(supportCase =>
+                supportCase.SupportCaseId == caseId
+                && supportCase.Status == "Avslutad"
+                && supportCase.ReopenRequest)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(supportCase => supportCase.Status, "Hanteras")
+                .SetProperty(supportCase => supportCase.ReopenRequest, false)
+                .SetProperty(supportCase => supportCase.ClosedAt, (DateTime?)null));
 
         return updatedRows > 0;
     }

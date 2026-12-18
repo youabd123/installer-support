@@ -4,7 +4,7 @@ import CreateCaseForm from './CreateCaseForm.jsx'
 import CaseCommentForm from './CaseCommentForm.jsx'
 import ProductInvestigationCell from './ProductInvestigationCell.jsx'
 import CaseTransferForm from './CaseTransferForm.jsx'
-
+import CaseReopenButton from './CaseReopenButton.jsx'
 function useCaseData(path, token) {
   const [data, setData] = useState(null)
   const [hasError, setHasError] = useState(false)
@@ -203,7 +203,38 @@ function CaseDetails({ caseId, token, canChangeStatus, onStatusChanged, onClosed
           <CaseCloseForm caseId={caseId} token={token} onClosed={onClosed} />
         </>
       )}
+            {canChangeStatus && details.status === 'Avslutad' && details.reopenRequest && (
+        <>
+          <p>Återöppning begärd</p>
+          <CaseReopenButton
+            caseId={caseId}
+            token={token}
+            onSuccess={() => {
+              setDetails((current) => ({
+                ...current,
+                status: 'Hanteras',
+                reopenRequest: false,
+              }))
+              onStatusChanged?.(caseId, 'Hanteras')
+            }}
+          />
+        </>
+      )}
 
+      {!canChangeStatus && details.status === 'Avslutad' && (
+        details.reopenRequest ? (
+          <p role="status">Begäran om återöppning har skickats.</p>
+        ) : (
+          <CaseReopenButton
+            caseId={caseId}
+            token={token}
+            requestOnly
+            onSuccess={() => {
+              setDetails((current) => ({ ...current, reopenRequest: true }))
+            }}
+          />
+        )
+      )}
       <h3>Kommentarer</h3>
       {details.comments.length === 0 ? (
         <p>Det finns inga kommentarer ännu.</p>
