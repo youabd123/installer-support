@@ -9,5 +9,6 @@ public class SupportCaseDetailsResponse
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public bool ReopenRequest { get; set; }
     public List<AddCommentResponse> Comments { get; set; } = new();
 }
