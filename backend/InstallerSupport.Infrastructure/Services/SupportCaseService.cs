@@ -213,6 +213,28 @@ public class SupportCaseService : ISupportCaseService
             ? UpdateCaseStatusResult.Closed
             : UpdateCaseStatusResult.NotFound;
     }
+    public Task<List<SupportColleagueResponse>> GetSupportColleaguesAsync(int currentUserId)
+    {
+        return _context.DomainUsers
+            .Where(user => user.Role == "Support" && user.UserId != currentUserId)
+            .OrderBy(user => user.FullName)
+            .Select(user => new SupportColleagueResponse(user.UserId, user.FullName))
+            .ToListAsync();
+    }
+    public async Task<bool> TransferCaseAsync(int caseId, int assignedToUserId)
+    {
+        var updatedRows = await _context.SupportCases
+            .Where(supportCase =>
+                supportCase.SupportCaseId == caseId
+                && supportCase.Status != "Avslutad"
+                && _context.DomainUsers.Any(user =>
+                    user.UserId == assignedToUserId && user.Role == "Support"))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(
+                supportCase => supportCase.AssignedToUserId,
+                (int?)assignedToUserId));
+
+        return updatedRows > 0;
+    }
     public async Task<CloseCaseResult> CloseCaseAsync(int caseId, CloseCaseRequest request)
     {
         var closedAt = DateTime.UtcNow;

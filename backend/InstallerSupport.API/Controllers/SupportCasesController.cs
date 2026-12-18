@@ -106,6 +106,56 @@ public class SupportCasesController : ControllerBase
                 BadRequest("Produkten tillhör inte ärendets installation."),
             _ => StatusCode(500)
         };
+
+    }
+    [HttpGet("support-colleagues")]
+    [Authorize(Roles = "Support")]
+    public async Task<IActionResult> GetSupportColleagues()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userIdClaim, out var currentUserId))
+        {
+            return Forbid();
+        }
+
+        var colleagues = await _supportCaseService.GetSupportColleaguesAsync(currentUserId);
+        return Ok(colleagues);
+    }
+    [HttpPatch("{caseId:int}/transfer")]
+    [Authorize(Roles = "Support")]
+    public async Task<IActionResult> TransferCase(
+    int caseId,
+    [FromQuery] int assignedToUserId)
+    {
+        if (caseId <= 0 || assignedToUserId <= 0)
+        {
+            return BadRequest("Ange ett giltigt ärende och en supportmedarbetare.");
+        }
+
+        var userIdClaim = User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userIdClaim, out var currentUserId))
+        {
+            return Forbid();
+        }
+
+        if (assignedToUserId == currentUserId)
+        {
+            return BadRequest("Välj en annan supportmedarbetare.");
+        }
+
+        var transferred = await _supportCaseService
+            .TransferCaseAsync(caseId, assignedToUserId);
+
+        if (!transferred)
+        {
+            return BadRequest(
+                "Överlämningen kräver ett öppet ärende och en giltig supportmedarbetare.");
+        }
+
+        return NoContent();
     }
     [HttpPost("{caseId:int}/close")]
     [Authorize(Roles = "Support")]
