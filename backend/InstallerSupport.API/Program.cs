@@ -62,7 +62,7 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<RoleManager<IdentityRole<int>>>();
 
     await RoleSeeder.SeedRolesAsync(roleManager);
-    if (app.Environment.IsDevelopment())
+    if (app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Seed:Enabled"))
     {
         var context = scope.ServiceProvider
             .GetRequiredService<AppDbContext>();
