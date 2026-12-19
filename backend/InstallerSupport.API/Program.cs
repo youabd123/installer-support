@@ -18,7 +18,7 @@ builder.Services.AddScoped<ISupportCaseService, SupportCaseService>();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(
+    options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
 {
@@ -74,7 +74,8 @@ using (var scope = app.Services.CreateScope())
             ?? throw new InvalidOperationException("Seed password is missing.");
 
         await UserSeeder.SeedUsersAsync(
-            context, userManager, password);
+    context, userManager, password);
+        await DemoDataSeeder.SeedAsync(context);
     }
 }
 
