@@ -39,7 +39,7 @@ public class SupportCaseService : ISupportCaseService
             Title = request.Title,
             Description = request.Description,
             Symptom = request.Symptom,
-            ProblemStartedAt = request.ProblemStartedAt!.Value,
+            ProblemStartedAt = request.ProblemStartedAt!.Value.ToUniversalTime(),
             CustomerAffected = request.CustomerAffected!.Value,
             Status = "Ny",
             CreatedAt = DateTime.UtcNow
