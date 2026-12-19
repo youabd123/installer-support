@@ -1,28 +1,80 @@
 # Installer Support
 
-Installer Support är en fullstackapplikation baserad på
-ett fiktivt kundcase från Plejd.
+Installer Support är en fullstackapplikation baserad på ett fiktivt
+kundcase från Plejd. Elektriker rapporterar problem på sina
+installationer, supportpersonal hanterar ärendena och
+kvalitetsavdelningen ser vilka produkter som ger flest problem.
+
+Projektet är ett utbildningsprojekt och använder endast fiktiva uppgifter.
+
+## Testa appen
+
+**Publik app:** https://installer-support.onrender.com
+
+Appen ligger på Renders gratisnivå och somnar när ingen använder den.
+Den första laddningen kan därför ta upp till en minut.
+
+### Testkonton
+
+Alla konton har samma lösenord: `Aa1!fa1b4f119615`
+
+| Roll | E-post |
+|---|---|
+| Elektriker (Elinstallation AB) | elektriker@example.com |
+| Elektriker (Nordic El AB) | elektriker2@example.com |
+| Support | support@example.com |
+| Support (för överlämning) | support2@example.com |
+| Kvalitet | kvalitet@example.com |
+
+Den andra elektrikern tillhör en annan firma och kan användas för att
+se att man bara når sin egen firmas ärenden.
 
 ## Syfte
 
-Syftet är att underlätta hanteringen av supportärenden,
-minska antalet återbesök och hjälpa kvalitetsavdelningen
-att identifiera återkommande produktproblem.
+Syftet är att underlätta hanteringen av supportärenden, minska antalet
+återbesök och hjälpa kvalitetsavdelningen att identifiera återkommande
+produktproblem.
 
 ## Användarroller
 
-- Elektriker
-- Supportpersonal
-- Kvalitetsavdelning
+- **Elektriker** skapar och följer sina egna ärenden och kan återöppna
+  avslutade ärenden.
+- **Supportpersonal** hanterar ärendekön, kommenterar, avslutar och
+  lämnar över ärenden.
+- **Kvalitetsavdelning** ser statistik över produkter med återkommande
+  problem.
 
 ## Tekniker
 
 - C# och .NET 10 Web API
-- React
-- Entity Framework Core
+- React (Vite)
+- Entity Framework Core med PostgreSQL
 - ASP.NET Core Identity och JWT
-- GitHub Actions
-- Docker
+- Docker och Docker Compose
+- GitHub Actions (CI och automatisk driftsättning, CD)
+- Driftsatt på Render
+
+## Köra lokalt
+
+Kräver Docker Desktop.
+
+1. Kopiera `.env.example` till `.env` och fyll i värdena
+   (`DB_PASSWORD`, `JWT_KEY` på minst 32 tecken och `SEED_PASSWORD`).
+   Filen `.env` committas aldrig.
+2. Starta allt från repots rotmapp:
+
+   ```
+   docker compose up --build -d
+   ```
+
+3. Öppna http://localhost:8080 och logga in med testkontona ovan.
+   Lokalt är lösenordet det värde du satte som `SEED_PASSWORD`.
+
+Kör testerna från mappen `backend`:
+
+```
+dotnet test
+```
 
 ## Dokumentation – Del A
 
@@ -38,21 +90,7 @@ att identifiera återkommande produktproblem.
 
 ## Klickbar prototyp
 
-Länk läggs till när prototypen är klar.
-
-## Projektstatus
-
-Projektet är under utveckling.
-
-- Del A – Förstå kunden
-- Del B – Bygg och leverera
-
-Projektet är ett utbildningsprojekt och använder
-endast fiktiva uppgifter.
-
-## Klickbar prototyp
-
-Prototypen är skapad i Figma och visar arbetsflödet
-för elektriker och supportpersonal.
+Prototypen är skapad i Figma och visar arbetsflödet för elektriker och
+supportpersonal.
 
 [Testa prototypen i Figma](https://www.figma.com/proto/MlsRSLbF1cnwbdDOfhzhBF/Installer-Support?node-id=2-2&starting-point-node-id=2%3A2)
