@@ -181,12 +181,12 @@ Kvalitetsavdelningen får inte se personuppgifter, kunduppgifter eller enskilda 
 
 Antalet avslutade supportärenden med utfallet "Löst på distans".
 
-Syftet är att visa hur många återbesök som har kunnat undvikas med hjälp av supporten.
+Syftet är att visa hur många återbesök som har kunnat undvikas med hjälp av supporten. Värdet visas för Support i supportvyn.
 
-### Mätvärde 2 – Genomsnittlig handläggningstid
+### Mätvärde 2 – Andel ärenden med produkt kopplad
 
-Den genomsnittliga tiden från att ett supportärende skapas tills det avslutas.
+Andelen supportärenden där supporten har kopplat ärendet till en specifik produkt på installationen.
 
-Syftet är att följa upp hur effektivt supporten hanterar inkommande ärenden.
+Syftet är att visa hur väl ärendena går att spåra till rätt produkt. Det är också det som gör att Kvalitetsavdelningen kan se mönster, till exempel vilken produkt eller firmwareversion som ger flest ärenden. Värdet beräknas som antal ärenden med produkt kopplad delat med totalt antal ärenden. Antalet ärenden med produkt kopplad läses av i Kvalitetsavdelningens statistikvy, och totalt antal ärenden läses av i supportkön.
 
-Båda mätvärdena ska beräknas med hjälp av informationen som sparas i databasen och testas med fiktiva ärenden.
+Båda mätvärdena beräknas med hjälp av informationen som sparas i databasen och testas med fiktiva ärenden. Resultaten redovisas i README när de har mätts.
