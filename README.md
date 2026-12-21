@@ -89,6 +89,8 @@ dotnet test
 - [AI-logg](docs/ai-logg.md)
 - [GitHub Project](https://github.com/users/youabd123/projects/3)
 - Skärmbilder av projektplaneringen: [Del A](docs/board/) och [Del B](docs/board/del-b/)
+- - [Demovideo]
+(https://docs.google.com/videos/d/1GYo5vn7q1iEeqaLVWp1yuOJYkrP_9ZJY6asokOHzRik/play?usp=sharing)
 
 ## Klickbar prototyp
 
