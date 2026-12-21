@@ -76,7 +76,7 @@ Kör testerna från mappen `backend`:
 dotnet test
 ```
 
-## Dokumentation – Del A
+## Dokumentation
 
 - [01 – Företaget](docs/01-foretaget.md)
 - [02 – Kundfrågor](docs/02-kundfragor.md)
@@ -84,9 +84,11 @@ dotnet test
 - [04 – User stories](docs/04-user-stories.md)
 - [05 – Design](docs/05-design/)
 - [06 – Teknisk plan](docs/06-teknisk-plan.md)
+- [Säkerhetsgenomgång](docs/sakerhet.md)
+- [Reflektion](docs/reflektion.md)
 - [AI-logg](docs/ai-logg.md)
 - [GitHub Project](https://github.com/users/youabd123/projects/3)
-- [Skärmbilder av projektplaneringen](docs/board/)
+- Skärmbilder av projektplaneringen: [Del A](docs/board/) och [Del B](docs/board/del-b/)
 
 ## Klickbar prototyp
 
