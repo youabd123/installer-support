@@ -94,3 +94,14 @@ Prototypen är skapad i Figma och visar arbetsflödet för elektriker och
 supportpersonal.
 
 [Testa prototypen i Figma](https://www.figma.com/proto/MlsRSLbF1cnwbdDOfhzhBF/Installer-Support?node-id=2-2&starting-point-node-id=2%3A2)
+
+## Mätvärden
+
+Jag har mätt de två mätvärdena från [teknisk plan](docs/06-teknisk-plan.md) i den driftsatta appen den 21 december 2026. Datan är påhittad demodata.
+
+| Mätvärde | Resultat | Så mättes det |
+|----------|----------|---------------|
+| 1. Antal undvikna återbesök | **2** | Supportvyn visar "Undvikna återbesök: 2", alltså avslutade ärenden med utfallet "Löst på distans". |
+| 2. Andel ärenden med produkt kopplad | **5 av 8 (62,5 %)** | Kvalitetsavdelningens statistikvy visar 5 ärenden med produkt kopplad (DIM-01: 2, GW-01: 1, SEN-03: 1, SW-02: 1). Totalt finns 8 ärenden, 5 hos Elinstallation AB och 3 hos Nordic El AB. |
+
+Siffrorna visar att båda mätvärdena går att läsa av direkt i appen. Tre av åtta ärenden saknar en kopplad produkt, och just de kan Kvalitetsavdelningen inte använda för att hitta mönster. Med riktig data skulle jag följa mätvärdena över tid i stället för vid ett enstaka tillfälle.
