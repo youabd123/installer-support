@@ -187,6 +187,6 @@ Syftet är att visa hur många återbesök som har kunnat undvikas med hjälp av
 
 Andelen supportärenden där supporten har kopplat ärendet till en specifik produkt på installationen.
 
-Syftet är att visa hur väl ärendena går att spåra till rätt produkt. Det är också det som gör att Kvalitetsavdelningen kan se mönster, till exempel vilken produkt eller firmwareversion som ger flest ärenden. Värdet beräknas som antal ärenden med produkt kopplad delat med totalt antal ärenden. Antalet ärenden med produkt kopplad läses av i Kvalitetsavdelningens statistikvy, och totalt antal ärenden läses av i supportkön.
+Syftet är att visa hur väl ärendena går att spåra till rätt produkt. Det är också det som gör att Kvalitetsavdelningen kan se mönster, till exempel vilken produkt eller firmwareversion som ger flest ärenden. Värdet beräknas som antal ärenden med produkt kopplad delat med totalt antal ärenden. Antalet ärenden med produkt kopplad läses av i Kvalitetsavdelningens statistikvy. Totalt antal ärenden räknas genom att lägga ihop de ärenden som elektrikerna hos de två företagen ser, eftersom supportkön bara visar öppna ärenden.
 
 Båda mätvärdena beräknas med hjälp av informationen som sparas i databasen och testas med fiktiva ärenden. Resultaten redovisas i README när de har mätts.
